@@ -3,8 +3,17 @@
 # TP2 DEVOPS - M2 GL
 
 TOMCAT_DIR="/opt/tomcat"
-WEBAPPS_DIR="${TOMCAT_DIR}/webapps"
 WAR_FILE="/vagrant/app/webapp.war"
+
+if systemctl list-unit-files | grep -q '^tomcat9\.service'; then
+    TOMCAT_SERVICE="tomcat9"
+    WEBAPPS_DIR="/var/lib/tomcat9/webapps"
+    LOG_FILE="/var/log/tomcat9/catalina.out"
+else
+    TOMCAT_SERVICE="tomcat"
+    WEBAPPS_DIR="${TOMCAT_DIR}/webapps"
+    LOG_FILE="${TOMCAT_DIR}/logs/catalina.out"
+fi
 
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -33,8 +42,20 @@ afficher_menu() {
 tester_mysql() {
     echo -e "${YELLOW}Test de connexion à MySQL (srv-db)...${NC}"
     
+    # Réparer un état dpkg interrompu si nécessaire
+    sudo dpkg --configure -a || true
+    sudo apt-get -f install -y || true
+
     # Installation du client MySQL si nécessaire
-    which mysql > /dev/null || sudo apt-get install -y mysql-client
+    if ! command -v mysql >/dev/null 2>&1; then
+        sudo apt-get update
+        sudo apt-get install -y mysql-client
+    fi
+
+    if ! command -v mysql >/dev/null 2>&1; then
+        echo -e "${RED}mysql-client non installé. Vérifiez apt/dpkg puis réessayez.${NC}"
+        return 1
+    fi
     
     # Test de connexion
     mysql -h 192.168.56.21 -u appuser -papppassword -e "SELECT 'Connexion OK!' AS status; USE appdb; SELECT * FROM messages;" 2>&1
@@ -59,11 +80,11 @@ deployer_app() {
         bash /vagrant/app/build-app.sh
     fi
     
-    sudo systemctl stop tomcat
+    sudo systemctl stop ${TOMCAT_SERVICE}
     sudo rm -rf ${WEBAPPS_DIR}/webapp ${WEBAPPS_DIR}/webapp.war
     sudo cp ${WAR_FILE} ${WEBAPPS_DIR}/
-    sudo chown tomcat:tomcat ${WEBAPPS_DIR}/webapp.war
-    sudo systemctl start tomcat
+    sudo chown tomcat:tomcat ${WEBAPPS_DIR}/webapp.war || true
+    sudo systemctl start ${TOMCAT_SERVICE}
     
     echo -e "${GREEN}Application déployée!${NC}"
     echo "Accès: http://192.168.56.20:8080/webapp/"
@@ -74,14 +95,14 @@ while true; do
     read -p "Votre choix [1-9]: " choix
     
     case $choix in
-        1) sudo systemctl start tomcat && echo -e "${GREEN}Tomcat démarré${NC}" ;;
-        2) sudo systemctl stop tomcat && echo -e "${YELLOW}Tomcat arrêté${NC}" ;;
-        3) sudo systemctl restart tomcat && echo -e "${GREEN}Tomcat redémarré${NC}" ;;
-        4) sudo systemctl status tomcat --no-pager ;;
+        1) sudo systemctl start ${TOMCAT_SERVICE} && echo -e "${GREEN}Tomcat démarré${NC}" ;;
+        2) sudo systemctl stop ${TOMCAT_SERVICE} && echo -e "${YELLOW}Tomcat arrêté${NC}" ;;
+        3) sudo systemctl restart ${TOMCAT_SERVICE} && echo -e "${GREEN}Tomcat redémarré${NC}" ;;
+        4) sudo systemctl status ${TOMCAT_SERVICE} --no-pager ;;
         5) construire_app ;;
         6) deployer_app ;;
         7) tester_mysql ;;
-        8) sudo tail -50 ${TOMCAT_DIR}/logs/catalina.out ;;
+        8) sudo tail -50 ${LOG_FILE} ;;
         9) echo "Au revoir!"; exit 0 ;;
         *) echo -e "${RED}Choix invalide!${NC}" ;;
     esac

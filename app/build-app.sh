@@ -8,12 +8,18 @@ echo "=========================================="
 
 APP_DIR="/vagrant/app/webapp"
 WAR_FILE="/vagrant/app/webapp.war"
-TOMCAT_LIB="/opt/tomcat/lib"
+
+if [ -d "/var/lib/tomcat9/lib" ]; then
+    TOMCAT_LIB="/var/lib/tomcat9/lib"
+else
+    TOMCAT_LIB="/opt/tomcat/lib"
+fi
 
 # Téléchargement du driver MySQL JDBC
 cd /tmp
-wget -q https://repo1.maven.org/maven2/mysql/mysql-connector-java/8.0.33/mysql-connector-java-8.0.33.jar
-sudo cp mysql-connector-java-8.0.33.jar ${TOMCAT_LIB}/
+wget -q -O mysql-connector-j-8.0.33.jar https://repo1.maven.org/maven2/com/mysql/mysql-connector-j/8.0.33/mysql-connector-j-8.0.33.jar
+sudo mkdir -p ${TOMCAT_LIB}
+sudo cp mysql-connector-j-8.0.33.jar ${TOMCAT_LIB}/
 
 # Création de la structure
 mkdir -p ${APP_DIR}/WEB-INF/lib
@@ -41,7 +47,7 @@ cat > ${APP_DIR}/index.jsp << 'JSPEOF'
     <div class="container">
         <h1>TP2 DevOps - Application Web + MySQL</h1>
         
-        <h2>📊 Données depuis MySQL (srv-db)</h2>
+        <h2> Données depuis MySQL (srv-db)</h2>
         
         <%
         // Configuration de connexion à MySQL sur srv-db

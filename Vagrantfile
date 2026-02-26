@@ -14,8 +14,9 @@ Vagrant.configure("2") do |config|
     app.vm.hostname = "srv-app"
     app.vm.box_check_update = false
     
-    # Port Tomcat
-    app.vm.network "forwarded_port", guest: 8080, host: 8080
+    # Port Tomcat (host 8082 pour éviter conflit avec TP1)
+    app.vm.network "forwarded_port", guest: 8080, host: 8082
+    app.vm.network "forwarded_port", guest: 22, host: 2225, id: "ssh"
     
     # Réseau privé - les 2 VMs pourront communiquer
     app.vm.network "private_network", ip: "192.168.56.20"
@@ -39,8 +40,9 @@ Vagrant.configure("2") do |config|
     db.vm.hostname = "srv-db"
     db.vm.box_check_update = false
     
-    # Port MySQL (optionnel, pour accès depuis l'hôte)
-    db.vm.network "forwarded_port", guest: 3306, host: 3306
+    # Port MySQL (host 3310 pour éviter conflit local)
+    db.vm.network "forwarded_port", guest: 3306, host: 3310
+    db.vm.network "forwarded_port", guest: 22, host: 2226, id: "ssh"
     
     # Réseau privé - même réseau que srv-app
     db.vm.network "private_network", ip: "192.168.56.21"

@@ -165,6 +165,29 @@ mysql -h 192.168.56.21 -u appuser -papppassword -e "SELECT * FROM appdb.messages
    ```
 2. Vérifier que le WAR existe dans `/opt/tomcat/webapps/`
 
+## Captures
+
+### Build
+![Build](captures/build.png)
+
+### Build application
+![Build application](captures/build-app.png)
+
+### Démarrer Tomcat
+![Démarrer Tomcat](captures/demarrer-tomcat.png)
+
+### Déploiement application
+![Déploiement application](captures/deploiement-app.png)
+
+### Test connexion MySQL
+![Test connexion MySQL](captures/test-connection-mysql.png)
+
+### Statut Tomcat
+![Statut Tomcat](captures/statut-tomcat.png)
+
+### Résultat final
+![Résultat](captures/resultat.png)
+
 ## Auteur
 
 Étudiant M2 Génie Logiciel - Cours DevOps
